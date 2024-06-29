@@ -43,12 +43,13 @@ async function typeWithDelay(page, selector, text, retries = 3) {
 
 async function automatePurchase(productURL, email, firstName, lastName, size, address, cardDetails, browser) {
   const page = await browser.newPage();
-
+  
+	const dateTimeObject = new Date
   try {
-    console.log('Navigating to product URL...');
+    console.log(new Date().toTimeString() + 'Navigating to product URL...');
     await page.goto(productURL, { waitUntil: 'networkidle2', timeout: 240000 });
 
-    console.log('Selecting size...');
+    console.log(new Date().toTimeString() + 'Selecting size...');
     await page.evaluate(async (size) => {
 	  const sizeRadio = document.querySelector(`input.SizeSwatch__Radio[value="${size}"]`);
 		if (sizeRadio) {
@@ -57,17 +58,17 @@ async function automatePurchase(productURL, email, firstName, lastName, size, ad
 	}, size);
 
 
-    console.log('Adding to Cart...');
+    console.log(new Date().toTimeString() + 'Adding to Cart...');
     await page.click('button.ProductForm__AddToCart');
-    console.log('Added to Cart!');
+    console.log(new Date().toTimeString() + 'Added to Cart!');
 
-    console.log('Navigating to Checkout page...');
+    console.log(new Date().toTimeString() + 'Navigating to Checkout page...');
     await page.goto('https://shopnicekicks.com/2192362/checkouts/a241d93327aa42e749c9ad86a83be64b', { waitUntil: 'networkidle2', timeout: 60000 });
 
     await page.waitForSelector('select#checkout_shipping_address_province', { visible: true });
     await page.waitForSelector('#checkout_shipping_address_address1');
-    console.log('Navigated to checkout page');
-    console.log('Filling Users Info...');
+    console.log(new Date().toTimeString() + 'Navigated to checkout page');
+    console.log(new Date().toTimeString() + 'Filling Users Info...');
 
     const typeWithDelay = async (selector, text) => {
       const inputElement = await page.$(selector);
@@ -82,31 +83,30 @@ async function automatePurchase(productURL, email, firstName, lastName, size, ad
     await typeWithDelay('#checkout_shipping_address_address1', address.address1);
     await typeWithDelay('#checkout_shipping_address_address2', address.address2);
     await typeWithDelay('#checkout_shipping_address_city', address.city);
-    console.log('state select is fully loaded and visible');
     await page.select('select#checkout_shipping_address_province', address.state);
     await typeWithDelay('#checkout_shipping_address_zip', address.postal);
     await typeWithDelay('#checkout_shipping_address_phone', address.phone);
 
-    console.log('Filled User Info.');
+    console.log(new Date().toTimeString() + 'Filled User Info.');
 
     await page.waitForSelector('button#continue_button', { visible: true });
 
     try {
 		await page.waitForSelector('button#continue_button', { visible: true });
-		console.log('Selecting the shipping method...');
+		console.log(new Date().toTimeString() + 'Selecting the shipping method...');
 		await page.click('button#continue_button');
 		await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 });
-		console.log('Clicked on continue button for shipping method.');
-		console.log('Navigated to the next page after shipping method.');
+		console.log(new Date().toTimeString() + 'Clicked on continue button for shipping method.');
+		console.log(new Date().toTimeString() + 'Navigated to the next page after shipping method.');
     } catch (error) {
       console.log('Error clicking the button: ' + error);
     }
 
-    console.log('Navigating to shipping page...');
+    console.log(new Date().toTimeString() + 'Navigating to shipping page...');
     await page.click('button#continue_button');
-    console.log('Navigating to filling card details page...');
+    console.log(new Date().toTimeString() + 'Navigating to filling card details page...');
 
-    console.log('Filling card info...')
+    console.log(new Date().toTimeString() + 'Filling card info...')
 	
 	const secondTypeWithDelay = async (selector, value, frame) => {
 	   await frame.waitForSelector(selector)
@@ -128,11 +128,11 @@ async function automatePurchase(productURL, email, firstName, lastName, size, ad
     await secondTypeWithDelay('input[name="expiry"]', cardDetails.expiry, expiryFrame)
     await secondTypeWithDelay('input[name="verification_value"]', cardDetails.security_code, cvvFrame)
 
-    console.log('Filled card info.');
-    console.log('Ordering....');
+    console.log(new Date().toTimeString() + 'Filled card info.');
+    console.log(new Date().toTimeString() + 'Ordering....');
     await page.click('button#continue_button');
     await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 });
-    console.log('Order submitted successfully!');
+    console.log(new Date().toTimeString() + 'Order submitted successfully!');
   } catch (error) {
     console.error('Error occurred:', error);
   } finally {
